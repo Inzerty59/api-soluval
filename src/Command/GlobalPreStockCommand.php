@@ -128,11 +128,13 @@ class GlobalPreStockCommand extends Command
             $where .= " AND (s.status IS NULL OR s.status NOT IN ('" . implode("','", self::SKIPPED) . "'))";
         }
 
+        // "NT"/"SN"/"NC" : pas de vraie référence OE côté Opisto, byOeAndMake ne peut rien trouver.
         $rows = $this->connection->fetchAllAssociative(
             'SELECT p.external_id, p.manufacturer_reference, p.police_id, p.vin, p.type_mine, p.brand_name, p.category_name,
                     p.price, p.warranty, p.vehicle_year, p.mileage, p.photos, p.vignette, p.color_name, p.description
              FROM part p LEFT JOIN global_pre_stock s ON s.external_id = p.external_id
-             WHERE p.available = 1 AND p.police_id IS NOT NULL AND p.police_id <> \'\'' . $where . '
+             WHERE p.available = 1 AND p.police_id IS NOT NULL AND p.police_id <> \'\'
+               AND p.manufacturer_reference NOT IN (\'\', \'NT\', \'SN\', \'NC\')' . $where . '
              ORDER BY p.police_id, p.external_id',
             $vehicles ? [$vehicles] : [],
             $vehicles ? [Connection::PARAM_STR_ARRAY] : []
