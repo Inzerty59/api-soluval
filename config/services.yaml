@@ -42,6 +42,14 @@ services:
             $username: '%env(APPROPO_SFTP_USER)%'
             $password: '%env(APPROPO_SFTP_PASS)%'
 
+    App\Service\GlobalPre\GlobalPreStockService:
+        arguments:
+            $url: '%env(GLOBALPRE_XAT2_URL)%'
+            $applicationId: '%env(GLOBALPRE_APPLICATION_ID)%'
+            $dmsLogin: '%env(GLOBALPRE_DMS_LOGIN)%'
+            $userId: '%env(GLOBALPRE_USER_ID)%'
+            $garageId: '%env(GLOBALPRE_GARAGE_ID)%'
+
     App\Command\ExportAppropoCommand:
         arguments:
             $projectDir: '%kernel.project_dir%'
