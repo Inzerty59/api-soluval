@@ -149,12 +149,19 @@ class AppropoOrderService
             'PostCode' => $a['zip_code'] ?? '',
             'Street' => trim(($a['address'] ?? '') . ' ' . ($a['address2'] ?? '')),
             'StreetAdditionnal' => '',
+            'CompanyName' => $a['company'] ?? '',
         ];
 
+        // ponytail: clés loguées tant que le nom du champ société d'Appropo n'est pas confirmé sur une vraie commande
+        $this->logger->info('[Appropo] Clés shipping_address', ['order_id' => $orderId, 'keys' => array_keys($shipping)]);
+
+        $billingName = ($billing['company'] ?? '') ?: (($customer['company'] ?? '') ?: 'Le client');
         $p = self::PLATFORM_NAME;
-        $comment = "Commande $p\n\n⚠️ Ne pas mettre en facture ⚠️\n\n"
-            . "$p va vous fournir les instructions de livraison.\n"
-            . "Veuillez récupérer le bon de transport et valider la commande depuis votre boutique $p.\n\n"
+        $comment = "Commande $p\n\n⚠️ CONSIGNE ⚠️\n\n"
+            . "Merci de bien respecter impérativement l'adresse de livraison indiquée sur la commande.\n\n"
+            . "À noter : $billingName est uniquement le compte de facturation.\n\n"
+            . "La commande doit être passée en BON DE LIVRAISON et non en FACTURE.\n\n"
+            . "Merci de valider sur la plateforme l'expédition.\n\n"
             . "Numéro de commande $p : #$orderId";
         foreach (['delivery_note_url' => 'Bon de livraison', 'purchase_order_url' => 'Bon de commande'] as $key => $label) {
             if (!empty($orderData['order'][$key])) {
