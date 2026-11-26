@@ -12,6 +12,8 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 class GlobalPreStockService
 {
     private const NS = 'http://xat2.etai.fr';
+    // Identification du flux auprès d'ETAI (demandé après certification, 2026-11)
+    private const PARTNER = '<partner><name>Vitamine T</name><editor dictionary="ETAI:editor" ref="soluval"/><version-code>1.0</version-code></partner>';
 
     /** Libellés Opisto => libellés imposés par l'annexe 17 du CLA. */
     private const BRANDS = [
@@ -199,12 +201,13 @@ class GlobalPreStockService
     private function call(string $verb, string $options, string $shuttle): \SimpleXMLElement
     {
         $body = sprintf(
-            '<?xml version="1.0" encoding="UTF-8" standalone="no"?><xat2 xmlns="%s" version="2.0"><session-context><application-id>%s</application-id><dms-login>%s</dms-login><user-shared-id>%s</user-shared-id><garage-shared-id>%s</garage-shared-id></session-context><shuttle><transport><action-list><action><verb>%s</verb>%s</action></action-list></transport>%s</shuttle></xat2>',
+            '<?xml version="1.0" encoding="UTF-8" standalone="no"?><xat2 xmlns="%s" version="2.0"><session-context><application-id>%s</application-id><dms-login>%s</dms-login><user-shared-id>%s</user-shared-id><garage-shared-id>%s</garage-shared-id></session-context><shuttle><transport>%s<action-list><action><verb>%s</verb>%s</action></action-list></transport>%s</shuttle></xat2>',
             self::NS,
             $this->e($this->applicationId),
             $this->e($this->dmsLogin),
             $this->e($this->userId),
             $this->e($this->garageId),
+            self::PARTNER,
             $verb,
             $options,
             $shuttle
