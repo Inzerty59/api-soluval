@@ -58,6 +58,16 @@ services:
         arguments:
             $projectDir: '%kernel.project_dir%'
 
+    App\Service\Frpa\FrpaFtpUploader:
+        arguments:
+            $host: '%env(FRPA_FTP_HOST)%'
+            $username: '%env(FRPA_FTP_USER)%'
+            $password: '%env(FRPA_FTP_PASS)%'
+
+    App\Command\ExportFrpaCommand:
+        arguments:
+            $projectDir: '%kernel.project_dir%'
+
     # Autres services explicites
     App\Service\SiretVerificationService:
         arguments:
