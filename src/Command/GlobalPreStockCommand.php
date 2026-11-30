@@ -27,6 +27,8 @@ class GlobalPreStockCommand extends Command
     /** Statuts non retentés sans --retry. */
     private const SKIPPED = ['rejected', 'no_vehicle', 'no_reference', 'low_price'];
 
+    private const MAX_VEHICLE_PHOTOS = 2;
+
     public function __construct(
         private GlobalPreStockService $pre,
         private Connection $connection,
@@ -43,6 +45,7 @@ class GlobalPreStockCommand extends Command
             ->addOption('vehicle', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Ne publier que ce(s) n° de livre de police.')
             ->addOption('retry', null, InputOption::VALUE_NONE, 'Retente les pièces déjà en échec (' . implode(', ', self::SKIPPED) . ').')
             ->addOption('no-destock', null, InputOption::VALUE_NONE, 'Ne déstocke rien.')
+            ->addOption('resend', null, InputOption::VALUE_NONE, 'Renvoie aussi les pièces déjà sur le portail (mise à jour photos, prix…).')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Interroge le portail (lecture seule) sans updatePreStock ni écriture en base.');
     }
 
@@ -142,7 +145,7 @@ class GlobalPreStockCommand extends Command
 
         $byVehicle = [];
         foreach ($rows as $row) {
-            if (!isset($onPortal[$row['external_id']])) {
+            if ($input->getOption('resend') || !isset($onPortal[$row['external_id']])) {
                 $byVehicle[$row['police_id']][] = $row;
             }
         }
@@ -267,11 +270,22 @@ class GlobalPreStockCommand extends Command
         return is_array($price) ? round((float) ($price['OriginPrice'] ?? 0), 2) : 0.0;
     }
 
-    /** @return string[] */
+    /**
+     * Photos de la pièce d'abord, puis au plus 2 photos du véhicule (Opisto mélange les deux,
+     * Global PRE a demandé de privilégier la pièce).
+     *
+     * @return string[]
+     */
     private function photos(?string $serialized, ?string $vignette): array
     {
         $photos = $serialized ? @unserialize($serialized, ['allowed_classes' => false]) : null;
         $urls = array_values(array_filter(array_map('trim', is_array($photos) ? $photos : [])));
+        $isVehicle = static fn (string $url) => str_contains($url, '/vhu_photo/') || str_contains($url, '/Vehicule-');
+
+        $urls = array_merge(
+            array_filter($urls, static fn ($u) => !$isVehicle($u)),
+            array_slice(array_values(array_filter($urls, $isVehicle)), 0, self::MAX_VEHICLE_PHOTOS)
+        );
 
         return $urls ?: array_filter([trim((string) $vignette)]);
     }
