@@ -1,5 +1,5 @@
 #!/bin/bash
-# flock : pas de chevauchement si un passage dépasse 15 min
+# flock : pas de chevauchement si un passage dépasse 2 min
 exec 9>/tmp/globalpre_stock.lock
 flock -n 9 || exit 0
 echo "$(date '+%Y-%m-%d %H:%M:%S') - Running app:globalpre:stock" >> /var/www/html/api-soluval/var/log/cron.log
