@@ -14,6 +14,8 @@ class AppropoOrderService
     private const CASSE_ID = 4672;
     private const ORIGIN = 2;
     private const PLATFORM_NAME = 'Appropo';
+    // Toutes les commandes Appropo sont facturées au même client Opisto (contact@appropo.fr)
+    private const BILLING_ACCOUNT = 'DLA SOLUTIONS (Appropo)';
     private const OPISTO_API = 'https://api.opisto.fr/v2.15';
     private const COUNTRIES = [
         'FR' => 'FRANCE', 'BE' => 'BELGIQUE', 'ES' => 'ESPAGNE', 'IT' => 'ITALIE',
@@ -155,17 +157,16 @@ class AppropoOrderService
         // ponytail: clés loguées tant que le nom du champ société d'Appropo n'est pas confirmé sur une vraie commande
         $this->logger->info('[Appropo] Clés shipping_address', ['order_id' => $orderId, 'keys' => array_keys($shipping)]);
 
-        $billingName = ($billing['company'] ?? '') ?: (($customer['company'] ?? '') ?: 'Le client');
         $p = self::PLATFORM_NAME;
         $comment = "Commande $p\n\n⚠️ CONSIGNE ⚠️\n\n"
             . "Merci de bien respecter impérativement l'adresse de livraison indiquée sur la commande.\n\n"
-            . "À noter : $billingName est uniquement le compte de facturation.\n\n"
+            . "À noter : " . self::BILLING_ACCOUNT . " est uniquement le compte de facturation.\n\n"
             . "La commande doit être passée en BON DE LIVRAISON et non en FACTURE.\n\n"
             . "Merci de valider sur la plateforme l'expédition.\n\n"
             . "Numéro de commande $p : #$orderId";
         foreach (['delivery_note_url' => 'Bon de livraison', 'purchase_order_url' => 'Bon de commande'] as $key => $label) {
             if (!empty($orderData['order'][$key])) {
-                $comment .= "\n$label : " . $orderData['order'][$key];
+                $comment .= "\n\n$label : " . $orderData['order'][$key];
             }
         }
 
