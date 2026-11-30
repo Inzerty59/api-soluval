@@ -78,4 +78,11 @@ class GlobalPreStockServiceTest extends TestCase
         $this->assertSame('1234567', $id);
         $this->assertStringContainsString('ref="vin">VF7LCKFUC<', end($this->bodies));
     }
+
+    public function testNormalizeOePrefixesMercedes(): void
+    {
+        $this->assertSame('A1248260043', GlobalPreStockService::normalizeOe('124 826 00 43', 'Mercedes'));
+        $this->assertSame('A1248260043', GlobalPreStockService::normalizeOe('A1248260043', 'MERCEDES'));
+        $this->assertSame('1248260043', GlobalPreStockService::normalizeOe('1248260043', 'RENAULT'));
+    }
 }

@@ -143,10 +143,15 @@ class GlobalPreStockService
         return $results;
     }
 
-    /** Référence OE telle qu'envoyée au portail (recherche exacte) : alphanumérique, majuscules. */
-    public static function normalizeOe(string $oe): string
+    /**
+     * Référence OE telle qu'envoyée au portail (recherche exacte) : alphanumérique, majuscules.
+     * Le référentiel ETAI attend les références Mercedes préfixées « A » (Opisto les stocke sans).
+     */
+    public static function normalizeOe(string $oe, string $brand = ''): string
     {
-        return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $oe));
+        $oe = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $oe));
+
+        return strtoupper(trim($brand)) === 'MERCEDES' && ctype_digit($oe[0] ?? '') ? 'A' . $oe : $oe;
     }
 
     private function partXml(array $p, string $vehicleId): string

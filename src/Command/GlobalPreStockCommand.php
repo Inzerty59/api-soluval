@@ -194,7 +194,7 @@ class GlobalPreStockCommand extends Command
 
         $oes = [];
         foreach ($parts as $p) {
-            $oe = GlobalPreStockService::normalizeOe((string) $p['manufacturer_reference']);
+            $oe = GlobalPreStockService::normalizeOe((string) $p['manufacturer_reference'], (string) $p['brand_name']);
             if ($oe !== '') {
                 $oes[$oe] = true;
             }
@@ -206,7 +206,7 @@ class GlobalPreStockCommand extends Command
         $toSend = [];
         foreach ($parts as $p) {
             $id = $p['external_id'];
-            $pre = $preRefs[GlobalPreStockService::normalizeOe((string) $p['manufacturer_reference'])] ?? null;
+            $pre = $preRefs[GlobalPreStockService::normalizeOe((string) $p['manufacturer_reference'], (string) $p['brand_name'])] ?? null;
             $price = $this->priceHt($p['price']);
 
             if (!$pre) {
