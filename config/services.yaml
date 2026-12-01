@@ -121,7 +121,7 @@ services:
             $connection: '@doctrine.dbal.default_connection'
 
     App\Controller\CallbackController:
-        tags: ['controller.service_arguments']
+        tags: ['controller.service_arguments', { name: monolog.logger, channel: orders }]
 
     App\Service\StockSyncService:
         arguments:
@@ -133,8 +133,25 @@ services:
             $entityManager: '@doctrine.orm.entity_manager'
 
     App\Service\Ovoko\DeletePartService: ~
-    App\Service\Ovoko\OrderSyncService: ~
-    App\Service\Ovoko\OrderPaymentService: ~
+    # Logs des commandes dans le canal « orders » (var/log/orders-*.log)
+    App\Service\Ovoko\OrderSyncService:
+        tags: [{ name: monolog.logger, channel: orders }]
+    App\Service\Ovoko\OrderPaymentService:
+        tags: [{ name: monolog.logger, channel: orders }]
+    App\Service\Ovoko\ImportOrderOvokoService:
+        tags: [{ name: monolog.logger, channel: orders }]
+    App\Service\GlobalPre\GlobalPreOrderService:
+        tags: [{ name: monolog.logger, channel: orders }]
+    App\Service\Intermobilitas\IntermobilitasOrderService:
+        tags: [{ name: monolog.logger, channel: orders }]
+    App\Service\Appropo\AppropoOrderService:
+        tags: [{ name: monolog.logger, channel: orders }]
+    App\Controller\WebhookGlobalPreController:
+        tags: [{ name: monolog.logger, channel: orders }]
+    App\Controller\WebhookIntermobilitasController:
+        tags: [{ name: monolog.logger, channel: orders }]
+    App\Controller\WebhookAppropoController:
+        tags: [{ name: monolog.logger, channel: orders }]
 
     App\Command\StockSyncCommand:
         arguments:
