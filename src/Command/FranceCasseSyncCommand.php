@@ -64,6 +64,12 @@ class FranceCasseSyncCommand extends Command
                     ]);
 
                     if ($opistoOrderId) {
+                        $this->logger->info('[Orders] Commande enregistrée', [
+                            'source' => 'France Casse',
+                            'order_id' => basename($file),
+                            'opisto_order_id' => $opistoOrderId,
+                            'amount' => (float) ($order['TotalPriceWithoutShipping'] ?? 0),
+                        ]);
                         // Récupérer le payment_id via GET
                         $orderDetailsUrl = "https://api.opisto.fr/v2.15/orders/{$opistoOrderId}";
                         $orderDetailsContent = $this->orderSync->getOrderDetails($opistoOrderId, $token);

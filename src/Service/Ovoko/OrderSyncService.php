@@ -67,6 +67,12 @@ class OrderSyncService
                     'order_id' => $orderDetails['order_id'],
                     'opisto_order_id' => $opistoOrderId,
                 ]);
+                $this->logger->info('[Orders] Commande enregistrée', [
+                    'source' => 'Ovoko',
+                    'order_id' => $orderDetails['order_id'],
+                    'opisto_order_id' => $opistoOrderId,
+                    'amount' => (float) ($orderDetails['part_total_price']['seller']['amount'] ?? 0),
+                ]);
 
                 $orderDetailsUrl = "https://api.opisto.fr/v2.15/orders/{$opistoOrderId}";
                 $orderDetailsResponse = $this->httpClient->request('GET', $orderDetailsUrl, [

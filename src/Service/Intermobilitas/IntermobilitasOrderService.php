@@ -181,6 +181,12 @@ class IntermobilitasOrderService
                 'intermobilitas_order_id' => $orderId,
                 'opisto_order_id' => $opistoOrderId,
             ]);
+            $this->logger->info('[Orders] Commande enregistrée', [
+                'source' => 'Intermobilitas',
+                'order_id' => $orderId,
+                'opisto_order_id' => $opistoOrderId,
+                'amount' => (float) ($orderData['total'] ?? 0),
+            ]);
 
             $orderDetailsUrl = "https://api.opisto.fr/v2.15/orders/{$opistoOrderId}";
             $orderDetailsResponse = $this->httpClient->request('GET', $orderDetailsUrl, [

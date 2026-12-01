@@ -85,6 +85,12 @@ class GlobalPreOrderService
                 'client_id' => $clientId,
                 'opisto_order_id' => $opistoOrderId,
             ]);
+            $this->logger->info('[Orders] Commande enregistrée', [
+                'source' => 'Global PRE',
+                'order_id' => $orderId,
+                'opisto_order_id' => $opistoOrderId,
+                'amount' => (float) ($orderData['order']['total_amount_ttc'] ?? 0),
+            ]);
 
         } catch (\Exception $e) {
             $this->logger->error('[GlobalPre] Erreur lors du traitement de la commande', [

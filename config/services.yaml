@@ -136,6 +136,8 @@ services:
     # Logs des commandes dans le canal « orders » (var/log/orders-*.log)
     App\Service\Ovoko\OrderSyncService:
         tags: [{ name: monolog.logger, channel: orders }]
+    App\Command\FranceCasseSyncCommand:
+        tags: [{ name: monolog.logger, channel: orders }]
     App\Service\Ovoko\OrderPaymentService:
         tags: [{ name: monolog.logger, channel: orders }]
     App\Service\Ovoko\ImportOrderOvokoService:

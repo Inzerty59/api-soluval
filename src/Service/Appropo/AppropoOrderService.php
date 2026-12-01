@@ -64,6 +64,12 @@ class AppropoOrderService
             'opisto_order_id' => $opistoOrderId,
             'amount' => (float) ($orderData['order']['total_amount_ttc'] ?? 0),
         ]);
+        $this->logger->info('[Orders] Commande enregistrée', [
+            'source' => 'Appropo',
+            'order_id' => $orderId,
+            'opisto_order_id' => $opistoOrderId,
+            'amount' => (float) ($orderData['order']['total_amount_ttc'] ?? 0),
+        ]);
     }
 
     private function getOrCreateOpistoClient(array $customer): ?int
