@@ -104,6 +104,7 @@ class OrderSyncService
                             $this->logger->info('Paiement mis à jour avec succès.', [
                                 'opisto_order_id' => $opistoOrderId,
                                 'payment_id' => $paymentId,
+                                'amount' => $amount,
                                 'response' => $paymentResponse->getContent(false),
                             ]);
                         } catch (\Exception $e) {
@@ -359,6 +360,7 @@ class OrderSyncService
             $this->logger->info('Paiement mis à jour avec succès (France Casse).', [
                 'opisto_order_id' => $orderId,
                 'payment_id' => $paymentId,
+                'amount' => $amount,
                 'response' => $paymentResponse->getContent(false),
             ]);
         } catch (\Exception $e) {

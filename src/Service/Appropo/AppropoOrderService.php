@@ -62,6 +62,7 @@ class AppropoOrderService
             'order_id' => $orderId,
             'client_id' => $clientId,
             'opisto_order_id' => $opistoOrderId,
+            'amount' => (float) ($orderData['order']['total_amount_ttc'] ?? 0),
         ]);
     }
 
