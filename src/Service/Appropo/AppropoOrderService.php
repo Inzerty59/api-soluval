@@ -151,11 +151,9 @@ class AppropoOrderService
             'PostCode' => $a['zip_code'] ?? '',
             'Street' => trim(($a['address'] ?? '') . ' ' . ($a['address2'] ?? '')),
             'StreetAdditionnal' => '',
-            'CompanyName' => $a['company'] ?? '',
+            // Appropo envoie la société dans "name" (clés : name, address, address2, zip_code, city, country)
+            'CompanyName' => $a['company'] ?? $a['name'] ?? '',
         ];
-
-        // ponytail: clés loguées tant que le nom du champ société d'Appropo n'est pas confirmé sur une vraie commande
-        $this->logger->info('[Appropo] Clés shipping_address', ['order_id' => $orderId, 'keys' => array_keys($shipping)]);
 
         $p = self::PLATFORM_NAME;
         $comment = "Commande $p\n\n⚠️ CONSIGNE ⚠️\n\n"
