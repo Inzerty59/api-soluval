@@ -25,7 +25,7 @@ class GlobalPreStockServiceTest extends TestCase
     {
         $response = '<xat2 xmlns="http://xat2.etai.fr" version="2.0"><shuttle><part-list>'
             . '<part><reference-list><classification source="pre" ref="103106206252"/><classification source="oe" ref="46816613"/><classification source="partner" ref="46816613"/></reference-list></part>'
-            . '<part><reference-list><classification source="pre" ref="192104000008"/><classification source="oe" ref="NEW"/><classification source="old" ref="5520"/><classification source="partner" ref="5520"/></reference-list></part>'
+            . '<part><reference-list><classification source="pre" ref="192104000008"/><classification source="oe" ref="NEW"/><classification source="old" ref="5520"/><classification source="partner" ref="NEW"/></reference-list></part>'
             . '</part-list></shuttle></xat2>';
 
         $found = $this->service($response)->findPreReferences('Alfa Romeo', 'A30250', ['46816613', '5520']);
@@ -79,10 +79,15 @@ class GlobalPreStockServiceTest extends TestCase
         $this->assertStringContainsString('ref="vin">VF7LCKFUC<', end($this->bodies));
     }
 
-    public function testNormalizeOePrefixesMercedes(): void
+    public function testOeCandidatesAddEtaiFormats(): void
     {
-        $this->assertSame('A1248260043', GlobalPreStockService::normalizeOe('124 826 00 43', 'Mercedes'));
-        $this->assertSame('A1248260043', GlobalPreStockService::normalizeOe('A1248260043', 'MERCEDES'));
-        $this->assertSame('1248260043', GlobalPreStockService::normalizeOe('1248260043', 'RENAULT'));
+        $this->assertSame(['A1248260043'], GlobalPreStockService::oeCandidates('124 826 00 43', 'Mercedes'));
+        $this->assertSame(['A1248260043'], GlobalPreStockService::oeCandidates('A1248260043', 'MERCEDES'));
+        $this->assertSame(['1248260043'], GlobalPreStockService::oeCandidates('1248260043', 'RENAULT'));
+        $this->assertSame(['3565063J00000', '3565063J00'], GlobalPreStockService::oeCandidates('3565063J00', 'SUZUKI'));
+        $this->assertSame(['3743052R015PK'], GlobalPreStockService::oeCandidates('3743052R015PK', 'SUZUKI'));
+        $this->assertSame(['5208K8', '00005208K8'], GlobalPreStockService::oeCandidates('5208-K8', 'Peugeot'));
+        $this->assertSame(['00005208K8'], GlobalPreStockService::oeCandidates('00005208K8', 'CITROEN'));
+        $this->assertSame([], GlobalPreStockService::oeCandidates('', 'MERCEDES'));
     }
 }

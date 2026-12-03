@@ -93,7 +93,9 @@ class GlobalPreStockService
         foreach ($xml->xpath('//x:shuttle/x:part-list/x:part') ?: [] as $part) {
             $part->registerXPathNamespace('x', self::NS);
             $pre = $part->xpath('x:reference-list/x:classification[@source="pre"]/@ref');
-            $partner = $part->xpath('x:reference-list/x:classification[@source="partner"]/@ref');
+            // Référence remplacée : ETAI met la nouvelle dans "partner" et celle envoyée dans "old"
+            $partner = $part->xpath('x:reference-list/x:classification[@source="old"]/@ref')
+                ?: $part->xpath('x:reference-list/x:classification[@source="partner"]/@ref');
             if ($pre && $partner) {
                 $found[(string) $partner[0]] ??= (string) $pre[0];
             }
@@ -144,14 +146,25 @@ class GlobalPreStockService
     }
 
     /**
-     * Référence OE telle qu'envoyée au portail (recherche exacte) : alphanumérique, majuscules.
-     * Le référentiel ETAI attend les références Mercedes préfixées « A » (Opisto les stocke sans).
+     * Références OE à envoyer au portail (recherche exacte) : alphanumérique, majuscules, la plus probable d'abord.
+     * Formats du référentiel ETAI absents d'Opisto (mail d'Aurélien, 2026-12) : Mercedes préfixées « A » ;
+     * Suzuki à 10 caractères suffixées « 000 » et PSA à 6 caractères préfixées « 0000 », envoyées en plus de
+     * la forme brute que le référentiel connaît aussi pour une partie des pièces.
+     *
+     * @return string[]
      */
-    public static function normalizeOe(string $oe, string $brand = ''): string
+    public static function oeCandidates(string $oe, string $brand = ''): array
     {
         $oe = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $oe));
+        $brand = strtoupper(trim($brand));
 
-        return strtoupper(trim($brand)) === 'MERCEDES' && ctype_digit($oe[0] ?? '') ? 'A' . $oe : $oe;
+        return match (true) {
+            $oe === '' => [],
+            $brand === 'MERCEDES' && ctype_digit($oe[0]) => ['A' . $oe],
+            $brand === 'SUZUKI' && strlen($oe) === 10 => [$oe . '000', $oe],
+            in_array($brand, ['PEUGEOT', 'CITROEN', 'DS'], true) && strlen($oe) === 6 => [$oe, '0000' . $oe],
+            default => [$oe],
+        };
     }
 
     private function partXml(array $p, string $vehicleId): string
