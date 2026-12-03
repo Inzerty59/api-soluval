@@ -47,7 +47,12 @@ class ExportAppropoUnstockCommand extends Command
         $name = 'appropo-unstock-' . time() . '.csv';
         $file = $dir . '/' . $name;
         $ids = array_unique(array_column($rows, 'external_id'));
-        file_put_contents($file, "pre_id\n" . implode("\n", $ids) . "\n");
+        $content = "pre_id\n" . implode("\n", $ids) . "\n";
+        // Disque plein : ne pas déposer un fichier vide ni marquer les pièces comme envoyées
+        if (file_put_contents($file, $content) !== strlen($content)) {
+            $output->writeln('<error>Écriture impossible dans ' . $file . '</error>');
+            return Command::FAILURE;
+        }
         $output->writeln(sprintf('<info>%d pièces vendues écrites dans %s</info>', count($ids), $file));
 
         if ($input->getOption('no-upload')) {

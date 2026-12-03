@@ -73,7 +73,8 @@ class ExportFrpaService
 
             $photos = $this->photos($p['photos'], $p['vignette']);
 
-            fputcsv($out, array_map([$this, 'clean'], [
+            // Disque plein : sans ce contrôle un fichier tronqué part chez FRPA et remplace tout le stock
+            $ok = fputcsv($out, array_map([$this, 'clean'], [
                 $ref,
                 self::ETAT,
                 number_format($price, 2, '.', ''),
@@ -92,10 +93,16 @@ class ExportFrpaService
                     $p['engine_code'],
                 ])),
             ]), ';', '"', '');
+            if ($ok === false) {
+                fclose($out);
+                throw new \RuntimeException('Écriture impossible dans ' . $filePath);
+            }
             $written++;
         }
 
-        fclose($out);
+        if (!fflush($out) || !fclose($out)) {
+            throw new \RuntimeException('Écriture impossible dans ' . $filePath);
+        }
         $this->logger->info('[FRPA] Export stock généré', ['file' => $filePath, 'written' => $written, 'skipped' => $skipped]);
 
         return ['written' => $written, 'skipped' => $skipped];
