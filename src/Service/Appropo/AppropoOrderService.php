@@ -182,9 +182,15 @@ class AppropoOrderService
             }
         }
 
+        // Opisto affiche la raison sociale de livraison comme compte de facturation : le garage va dans le nom
+        $delivery = $address($shipping);
+        if (!empty($shipping['name'])) {
+            $delivery = ['Firstname' => '', 'Lastname' => $shipping['name'], 'CompanyName' => ''] + $delivery;
+        }
+
         return [
             'BillingAddress' => $address($billing),
-            'DeliveryAddress' => $address($shipping),
+            'DeliveryAddress' => $delivery,
             'CasseId' => self::CASSE_ID,
             'ClientId' => $clientId,
             'Comment' => $comment,
