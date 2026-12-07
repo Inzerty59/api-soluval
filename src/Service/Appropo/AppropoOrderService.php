@@ -16,6 +16,19 @@ class AppropoOrderService
     private const PLATFORM_NAME = 'Appropo';
     // Toutes les commandes Appropo sont facturées au même client Opisto (contact@appropo.fr)
     private const BILLING_ACCOUNT = 'DLA SOLUTIONS (Appropo)';
+    // Le billing_address d'Appropo contient le garage livré : la facturation reprend la fiche client Opisto de DLA
+    private const BILLING_ADDRESS = [
+        'City' => 'ELVEN',
+        'Country' => ['Name' => 'FRANCE', 'ISOCode' => 'FR'],
+        'Email' => 'compta@dla-solutions.fr',
+        'Firstname' => 'SOLUTIONS',
+        'Lastname' => 'DLA',
+        'Phone1' => '02 98 35 44 07',
+        'PostCode' => '56250',
+        'Street' => 'Le Penrho',
+        'StreetAdditionnal' => '',
+        'CompanyName' => 'DLA SOLUTIONS',
+    ];
     private const OPISTO_API = 'https://api.opisto.fr/v2.15';
     private const COUNTRIES = [
         'FR' => 'FRANCE', 'BE' => 'BELGIQUE', 'ES' => 'ESPAGNE', 'IT' => 'ITALIE',
@@ -37,6 +50,9 @@ class AppropoOrderService
      */
     public function processOrder(array $orderData): void
     {
+        // Temporaire : voir ce qu'Appropo envoie réellement (billing_address, customer)
+        $this->logger->info('[Appropo] Payload reçue', ['payload' => $orderData]);
+
         $orderId = $orderData['order']['id'] ?? null;
         if (!$orderId) {
             $this->logger->error('[Appropo] order.id manquant, commande ignorée', ['payload' => $orderData]);
@@ -107,9 +123,13 @@ class AppropoOrderService
         $orderId = $orderData['order']['id'];
         $headers = ['Token' => $this->authService->getValidToken()];
 
+        $payload = $this->buildOpistoPayload($orderData, $clientId);
+        // Temporaire : à retirer avec le log « Payload reçue »
+        $this->logger->info('[Appropo] Payload envoyée à Opisto', ['order_id' => $orderId, 'payload' => $payload]);
+
         $response = $this->httpClient->request('POST', self::OPISTO_API . '/orders', [
             'headers' => $headers,
-            'json' => $this->buildOpistoPayload($orderData, $clientId),
+            'json' => $payload,
         ])->getContent(false);
 
         // Opisto renvoie -1 si une pièce (Parts[].Key) est inconnue
@@ -141,8 +161,7 @@ class AppropoOrderService
     private function buildOpistoPayload(array $orderData, int $clientId): array
     {
         $customer = $orderData['customer'] ?? [];
-        $billing = $orderData['billing_address'] ?? [];
-        $shipping = $orderData['shipping_address'] ?? $billing;
+        $shipping = $orderData['shipping_address'] ?? $orderData['billing_address'] ?? [];
         $orderId = $orderData['order']['id'];
 
         $address = fn (array $a) => [
@@ -189,7 +208,7 @@ class AppropoOrderService
         }
 
         return [
-            'BillingAddress' => $address($billing),
+            'BillingAddress' => self::BILLING_ADDRESS,
             'DeliveryAddress' => $delivery,
             'CasseId' => self::CASSE_ID,
             'ClientId' => $clientId,
