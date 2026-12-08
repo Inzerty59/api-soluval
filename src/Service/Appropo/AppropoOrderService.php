@@ -50,9 +50,6 @@ class AppropoOrderService
      */
     public function processOrder(array $orderData): void
     {
-        // Temporaire : voir ce qu'Appropo envoie réellement (billing_address, customer)
-        $this->logger->info('[Appropo] Payload reçue', ['payload' => $orderData]);
-
         $orderId = $orderData['order']['id'] ?? null;
         if (!$orderId) {
             $this->logger->error('[Appropo] order.id manquant, commande ignorée', ['payload' => $orderData]);
@@ -124,8 +121,6 @@ class AppropoOrderService
         $headers = ['Token' => $this->authService->getValidToken()];
 
         $payload = $this->buildOpistoPayload($orderData, $clientId);
-        // Temporaire : à retirer avec le log « Payload reçue »
-        $this->logger->info('[Appropo] Payload envoyée à Opisto', ['order_id' => $orderId, 'payload' => $payload]);
 
         $response = $this->httpClient->request('POST', self::OPISTO_API . '/orders', [
             'headers' => $headers,
